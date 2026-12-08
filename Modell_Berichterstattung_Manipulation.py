@@ -558,6 +558,7 @@ _CSS = """
 .gm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
 .gm-card{background:#18233a;border:1px solid #26344f;border-radius:10px;padding:10px 12px}
 .gm-k{font-size:11px;color:#8ea3c4;text-transform:uppercase;letter-spacing:.6px}
+.gm-k .sym{text-transform:none;font-size:13px;letter-spacing:0}
 .gm-v{font-size:22px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
 .gm-s{font-size:11px;color:#9fb0cc}
 .gm-bar{height:9px;background:#26344f;border-radius:6px;overflow:hidden;margin-top:6px}
