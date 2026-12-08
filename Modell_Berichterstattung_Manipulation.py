@@ -658,9 +658,9 @@ def bericht_html(p):
             + ('<span class="gm-ok">bestanden</span>' if chk["ok"] else '<span class="gm-no">NICHT bestanden</span>') + "</div>")
     # Strategien
     out += '<div class="gm-sec">Strategien und Aggregate</div><div class="gm-grid">'
-    out += _karte("γ* · Typ H wählt B", _f(best["gamma"]), "Teilnahme hochwertiger Projekte", best["gamma"], "#5ab0ff")
-    out += _karte("λ* · Typ L wählt B", _f(best["lam"]), "Teilnahme geringwertiger Projekte", best["lam"], "#9b7bff")
-    out += _karte("q* · Manipulation", _f(best["q"]), f"Menge: {best['q_menge']}", best["q"], "#ff5ab4")
+    out += _karte("<span class='sym'>γ*</span> · Typ H wählt B", _f(best["gamma"]), "Teilnahme hochwertiger Projekte", best["gamma"], "#5ab0ff")
+    out += _karte("<span class='sym'>λ*</span> · Typ L wählt B", _f(best["lam"]), "Teilnahme geringwertiger Projekte", best["lam"], "#9b7bff")
+    out += _karte("<span class='sym'>q*</span> · Manipulation", _f(best["q"]), f"Menge: {best['q_menge']}", best["q"], "#ff5ab4")
     out += _karte("D · Gesamtnutzung B", _f(best["D"]), "D = βγ + (1−β)λ", best["D"], "#38d39f")
     out += _karte("M · Manipulationsmasse", _f(best["M"]), "M = (1−β)λq", best["M"] / max(1e-12, 1 - p.beta), "#ff6b81")
     out += _karte("U_H* − U_L*", _f(best["U_H_minus_U_L"]), f"U_H* = {_f(best['U_H'])} · U_L* = {_f(best['U_L'])}")
