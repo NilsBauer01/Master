@@ -5,6 +5,9 @@ import streamlit.components.v1 as components
 st.set_page_config(page_title="Berichterstattung und Manipulation", page_icon="📊", layout="wide")
 
 QUELLE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Modell_Berichterstattung_Manipulation.py")
+REPO_URL = "https://github.com/NilsBauer01/Master"
+DATEI_URL = REPO_URL + "/blob/main/Modell_Berichterstattung_Manipulation.py"
+DATEINAME = "Modell_Berichterstattung_Manipulation.py"
 
 
 @st.cache_resource
@@ -14,15 +17,21 @@ def lade_modell():
     teil1 = text[:text.index("# %% Selbsttest")]
     a = text.index("# %% Interface")
     b = text.index("def starte_interface")
-    teil2 = text[a:b]
-    teil2 = "\n".join(z for z in teil2.splitlines()
+    teil2 = "\n".join(z for z in text[a:b].splitlines()
                       if "ipywidgets" not in z and "IPython" not in z)
     ns = {"__name__": "modell"}
     exec(compile(teil1 + "\n" + teil2, QUELLE, "exec"), ns)
     return ns
 
 
+@st.cache_data
+def lade_quelltext():
+    with open(QUELLE, encoding="utf-8") as f:
+        return f.read()
+
+
 M = lade_modell()
+quelltext = lade_quelltext()
 Parameter, kennzahlen, pruefe_parameter, bericht_html = (
     M["Parameter"], M["kennzahlen"], M["pruefe_parameter"], M["bericht_html"])
 
@@ -66,10 +75,40 @@ with st.sidebar:
     s3.button("c = Δv", on_click=setze_c, args=("dv",), use_container_width=True)
     st.button("Basiswerte", on_click=zuruecksetzen, use_container_width=True)
 
+    st.divider()
+    st.subheader("Quellcode")
+    st.caption("Das vollständige Python-Skript zur Arbeit: ansehen, kopieren oder selbst ausführen.")
+    st.download_button("⬇ Skript herunterladen (.py)", quelltext, file_name=DATEINAME,
+                       mime="text/x-python", use_container_width=True, key="dl_sidebar")
+    st.link_button("Skript auf GitHub öffnen", DATEI_URL, use_container_width=True)
+    st.caption("Vollständige Ansicht zum Kopieren: Reiter „Vollständiges Skript“ oben.")
+
 p = Parameter(**{k: float(st.session_state[k]) for k in START})
 try:
     html_out = bericht_html(p)
 except Exception as ex:
     html_out = f'<div style="color:#b00;font-family:sans-serif">Berechnung nicht möglich: {ex}</div>'
 
-components.html(html_out, height=1900, scrolling=True)
+tab_dash, tab_code = st.tabs(["Dashboard", "Vollständiges Skript"])
+
+with tab_dash:
+    components.html(html_out, height=1900, scrolling=True)
+
+with tab_code:
+    st.markdown(
+        "Hier ist das vollständige Python-Skript, mit dem alle Ergebnisse der Arbeit berechnet werden. "
+        "Das Dashboard nutzt genau diese Datei. Über das Kopier-Symbol oben rechts im Codefeld "
+        "lässt sich der gesamte Code kopieren."
+    )
+    c1, c2 = st.columns(2)
+    c1.download_button("⬇ Skript herunterladen (.py)", quelltext, file_name=DATEINAME,
+                       mime="text/x-python", use_container_width=True, key="dl_tab")
+    c2.link_button("Auf GitHub öffnen", DATEI_URL, use_container_width=True)
+    with st.expander("Selbst ausführen: Voraussetzungen"):
+        st.markdown(
+            "- Python 3.10 oder neuer\n"
+            "- Pakete: `numpy`, `pandas`, `matplotlib`, `openpyxl`, `ipywidgets`, `ipython`\n"
+            "- Das Skript ist in Zellen (`# %%`) gegliedert. Am einfachsten in Jupyter oder VS Code "
+            "(Interactive Window) zellenweise ausführen. Der Rechenkern steht in der ersten Zelle."
+        )
+    st.code(quelltext, language="python", line_numbers=True)
